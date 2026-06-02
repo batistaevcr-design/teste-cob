@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Case: Chatbot Time Brasil · Evellyn Batista</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600;1,700&family=Instrument+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --white:#FAFAF8;--off-white:#F2F0EC;--ink:#17161A;--ink-60:rgba(23,22,26,0.6);--ink-30:rgba(23,22,26,0.3);--ink-12:rgba(23,22,26,0.12);
+  --blue:#2B4AE8;--blue-light:#E8EEFF;--blue-mid:#6883F0;--purple:#6B3FA0;--purple-light:#F2EBFF;
+  --gradient:linear-gradient(135deg,#2B4AE8 0%,#6B3FA0 100%);--gradient-soft:linear-gradient(135deg,#E8EEFF 0%,#F2EBFF 100%);
+  --ff-display:'Cormorant Garamond',Georgia,serif;--ff-body:'Instrument Sans',sans-serif;
+}
+html{scroll-behavior:smooth;font-size:16px;}
+body{background:var(--white);color:var(--ink);font-family:var(--ff-body);line-height:1.6;overflow-x:hidden;cursor:none;}
+
+/* CURSOR */
+.cursor-dot{width:6px;height:6px;background:var(--blue);border-radius:50%;position:fixed;top:0;left:0;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);opacity:.6;}
+.cursor-ring{width:26px;height:26px;border:1px solid var(--blue);border-radius:50%;position:fixed;top:0;left:0;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:transform .18s ease,width .3s,height .3s,opacity .3s;opacity:.25;}
+.cursor-ring.hovered{width:40px;height:40px;opacity:.15;border-color:var(--purple);}
+@media(hover:none){.cursor-dot,.cursor-ring{display:none;}body{cursor:auto;}}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:200;display:flex;justify-content:space-between;align-items:center;padding:1.4rem 3.5rem;background:rgba(250,250,248,.92);backdrop-filter:blur(16px);border-bottom:1px solid var(--ink-12);box-shadow:0 1px 0 var(--ink-12);}
+.nav-logo{font-family:var(--ff-display);font-size:1.25rem;font-weight:600;letter-spacing:.01em;color:var(--ink);text-decoration:none;}
+.nav-logo span{background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.nav-back{font-size:.78rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-60);text-decoration:none;display:flex;align-items:center;gap:.5rem;transition:color .2s;}
+.nav-back:hover{color:var(--blue);}
+.nav-case-label{font-size:.68rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+
+/* ANIMATIONS */
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .65s ease,transform .65s ease;}
+.reveal.visible{opacity:1;transform:translateY(0);}
+
+/* HERO */
+.case-hero{min-height:70vh;display:grid;grid-template-columns:1fr 1fr;border-top:72px solid transparent;position:relative;overflow:hidden;}
+.case-hero-left{display:flex;flex-direction:column;justify-content:center;padding:5rem 4rem 5rem 3.5rem;position:relative;z-index:2;}
+.case-eyebrow{display:flex;align-items:center;gap:.8rem;font-size:.7rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--blue);margin-bottom:2rem;opacity:0;animation:fadeUp .7s ease .1s forwards;}
+.case-eyebrow-line{width:36px;height:1.5px;background:var(--gradient);}
+.case-title{font-family:var(--ff-display);font-size:clamp(3rem,5.5vw,5.5rem);font-weight:700;line-height:.93;opacity:0;animation:fadeUp .7s ease .25s forwards;}
+.case-title em{font-style:italic;font-weight:300;background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.case-subtitle{margin-top:1.5rem;font-family:var(--ff-display);font-size:1.1rem;font-style:italic;font-weight:300;color:var(--ink-60);opacity:0;animation:fadeUp .7s ease .35s forwards;}
+.case-desc{margin-top:1.5rem;font-size:.95rem;font-weight:300;color:var(--ink-60);line-height:1.85;max-width:460px;opacity:0;animation:fadeUp .7s ease .45s forwards;}
+.case-meta-pills{margin-top:2rem;display:flex;flex-wrap:wrap;gap:.5rem;opacity:0;animation:fadeUp .7s ease .55s forwards;}
+.meta-pill{font-size:.68rem;font-weight:500;letter-spacing:.08em;padding:.4rem .85rem;border:1px solid var(--ink-12);color:var(--ink-60);background:var(--off-white);border-radius:2px;}
+.meta-pill.blue{background:var(--blue-light);border-color:rgba(43,74,232,.2);color:var(--blue);}
+.meta-pill.purple{background:var(--purple-light);border-color:rgba(107,63,160,.2);color:var(--purple);}
+
+.case-hero-right{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;opacity:0;animation:fadeIn .8s ease .4s forwards;}
+.hero-bg-gradient{position:absolute;inset:0;background:linear-gradient(160deg,#EEF1FD 0%,#F5F0FF 55%,#EEF1FD 100%);}
+.hero-bg-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(43,74,232,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(43,74,232,.055) 1px,transparent 1px);background-size:32px 32px;}
+.hero-mockup-wrap{position:relative;z-index:2;padding:3rem 2rem;}
+
+/* SECTION STYLES */
+.section-label{font-size:.68rem;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:.8rem;margin-bottom:1.5rem;}
+.section-label-num{color:var(--ink-30);}
+
+/* META TABLE */
+.case-meta-grid{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--ink-12);}
+.meta-cell{padding:1.8rem 2rem;border-right:1px solid var(--ink-12);}
+.meta-cell:last-child{border-right:none;}
+.meta-key{font-size:.62rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--ink-30);margin-bottom:.4rem;}
+.meta-val{font-size:.9rem;font-weight:400;color:var(--ink);line-height:1.4;}
+
+/* SECTIONS */
+.content-block{padding:5rem 3.5rem;border-top:1px solid var(--ink-12);}
+.content-block.alt{background:var(--off-white);}
+
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:start;}
+.two-col.wide{grid-template-columns:1.2fr 1fr;}
+.three-col{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid var(--ink-12);}
+
+.block-title{font-family:var(--ff-display);font-size:clamp(2rem,3.5vw,3.2rem);font-weight:700;line-height:1.05;margin-bottom:1.5rem;}
+.block-title em{font-style:italic;font-weight:300;background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.block-text{font-size:.92rem;font-weight:300;color:var(--ink-60);line-height:1.9;margin-bottom:1.2rem;}
+.block-text strong{color:var(--ink);font-weight:500;}
+
+/* DECISION CALLOUT */
+.decision-box{background:var(--gradient-soft);border-left:3px solid var(--blue);padding:1.3rem 1.5rem;margin:1.5rem 0;border-radius:0 4px 4px 0;}
+.decision-label{font-size:.6rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--blue);margin-bottom:.4rem;}
+.decision-text{font-size:.86rem;font-weight:300;color:var(--ink);line-height:1.75;}
+
+/* FLOW CHART */
+.flow-wrap{display:flex;flex-direction:column;gap:0;border:1px solid var(--ink-12);}
+.flow-row{display:flex;align-items:stretch;}
+.flow-node{flex:1;padding:1.2rem 1.5rem;border-right:1px solid var(--ink-12);border-bottom:1px solid var(--ink-12);position:relative;}
+.flow-node:last-child{border-right:none;}
+.flow-node-num{font-size:.6rem;font-weight:700;letter-spacing:.12em;background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:.3rem;}
+.flow-node-title{font-size:.82rem;font-weight:600;color:var(--ink);margin-bottom:.2rem;}
+.flow-node-desc{font-size:.75rem;font-weight:300;color:var(--ink-60);line-height:1.5;}
+.flow-arrow{width:40px;display:flex;align-items:center;justify-content:center;border-bottom:1px solid var(--ink-12);color:var(--ink-30);font-size:1rem;}
+
+/* AB TEST */
+.ab-grid{display:grid;grid-template-columns:1fr 40px 1fr;gap:0;border:1px solid var(--ink-12);}
+.ab-col{padding:2.5rem 2rem;}
+.ab-col.a{border-right:1px solid var(--ink-12);}
+.ab-col.b{border-left:1px solid var(--ink-12);}
+.ab-divider{display:flex;align-items:center;justify-content:center;background:var(--off-white);}
+.ab-vs{font-family:var(--ff-display);font-size:1.2rem;font-style:italic;font-weight:700;color:var(--ink-30);}
+.ab-label{font-size:.58rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;margin-bottom:.8rem;}
+.ab-label.a-color{color:var(--blue);}
+.ab-label.b-color{color:var(--purple);}
+.ab-rate{font-family:var(--ff-display);font-size:3rem;font-weight:700;line-height:1;}
+.ab-rate.a-rate{background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.ab-rate.b-rate{color:var(--purple);}
+.ab-rate-label{font-size:.72rem;color:var(--ink-60);margin-top:.2rem;}
+.ab-flow-steps{margin-top:1.5rem;display:flex;flex-direction:column;gap:.5rem;}
+.ab-step{font-size:.78rem;font-weight:400;color:var(--ink-60);display:flex;align-items:center;gap:.6rem;}
+.ab-step-dot{width:5px;height:5px;border-radius:50%;background:var(--gradient);flex-shrink:0;}
+
+/* MOCKUP SHOWCASE */
+.mockup-strip{display:grid;gap:0;}
+.mockup-showcase{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--ink-12);}
+.mockup-cell{padding:2rem 1.5rem;border-right:1px solid var(--ink-12);display:flex;flex-direction:column;align-items:center;gap:1rem;}
+.mockup-cell:last-child{border-right:none;}
+.mockup-label{font-size:.62rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-60);text-align:center;}
+.mockup-embed{border-radius:8px;overflow:hidden;width:100%;background:var(--off-white);}
+.mockup-full{border-top:1px solid var(--ink-12);padding:3rem;display:flex;flex-direction:column;align-items:center;gap:1.5rem;background:var(--off-white);}
+.mockup-full-label{font-size:.62rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-60);}
+
+/* UX WRITING EXAMPLES */
+.copy-grid{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--ink-12);}
+.copy-card{padding:2rem;border-right:1px solid var(--ink-12);}
+.copy-card:last-child{border-right:none;}
+.copy-objective{font-size:.6rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-30);margin-bottom:.6rem;}
+.copy-text{font-family:var(--ff-display);font-size:1.3rem;font-style:italic;font-weight:400;color:var(--ink);line-height:1.45;margin-bottom:.8rem;}
+.copy-rationale{font-size:.78rem;font-weight:300;color:var(--ink-60);line-height:1.65;}
+
+/* DECISIONS CARDS */
+.decision-cards{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--ink-12);}
+.dec-card{padding:2rem;border-right:1px solid var(--ink-12);}
+.dec-card:last-child{border-right:none;}
+.dec-card:hover{background:var(--gradient-soft);}
+.dec-icon{font-size:1.3rem;margin-bottom:.8rem;display:block;}
+.dec-title{font-size:.85rem;font-weight:600;color:var(--ink);margin-bottom:.4rem;}
+.dec-text{font-size:.8rem;font-weight:300;color:var(--ink-60);line-height:1.65;}
+
+/* LEARNINGS */
+.learning-list{display:flex;flex-direction:column;}
+.learning-item{display:grid;grid-template-columns:60px 1fr;gap:2rem;padding:2rem 0;border-bottom:1px solid var(--ink-12);align-items:start;}
+.learning-item:last-child{border-bottom:none;}
+.learning-num{font-family:var(--ff-display);font-size:2.5rem;font-weight:700;line-height:1;background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.learning-title{font-size:.88rem;font-weight:600;color:var(--ink);margin-bottom:.4rem;}
+.learning-text{font-size:.85rem;font-weight:300;color:var(--ink-60);line-height:1.75;}
+
+/* MEDIA */
+.media-logos{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.5rem;}
+.media-logo-btn{font-size:.72rem;font-weight:500;padding:.5rem 1rem;border:1px solid var(--ink-12);color:var(--blue);background:var(--white);text-decoration:none;border-radius:2px;transition:background .2s,border-color .2s;}
+.media-logo-btn:hover{background:var(--blue-light);border-color:rgba(43,74,232,.3);}
+
+/* IMPACT STAT */
+.impact-stats{display:grid;grid-template-columns:repeat(4,1fr);background:var(--off-white);border-top:1px solid var(--ink-12);}
+.impact-stat{padding:2.5rem 2rem;border-right:1px solid var(--ink-12);text-align:center;}
+.impact-stat:last-child{border-right:none;}
+.impact-num{font-family:var(--ff-display);font-size:2.8rem;font-weight:700;line-height:1;background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.impact-label{font-size:.7rem;color:var(--ink-60);margin-top:.4rem;line-height:1.4;}
+
+/* CTA FOOTER */
+.case-footer-cta{padding:5rem 3.5rem;border-top:1px solid var(--ink-12);display:flex;justify-content:space-between;align-items:center;gap:2rem;flex-wrap:wrap;}
+.cta-text h2{font-family:var(--ff-display);font-size:clamp(1.8rem,3vw,2.8rem);font-weight:700;line-height:1.1;}
+.cta-text h2 em{font-style:italic;font-weight:300;background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.cta-text p{font-size:.9rem;color:var(--ink-60);margin-top:.5rem;font-weight:300;}
+.btn-primary{background:var(--gradient);color:#fff;padding:.85rem 2rem;font-family:var(--ff-body);font-size:.78rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;border-radius:2px;display:inline-block;transition:opacity .2s,transform .2s;}
+.btn-primary:hover{opacity:.88;transform:translateY(-2px);}
+.btn-outline{color:var(--blue);font-size:.78rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;border:1.5px solid rgba(43,74,232,.4);padding:.82rem 1.8rem;border-radius:2px;transition:background .2s,border-color .2s;}
+.btn-outline:hover{background:var(--blue-light);border-color:var(--blue);}
+.cta-actions{display:flex;gap:1rem;align-items:center;}
+
+/* FOOTER */
+.footer-gradient-bar{height:3px;background:var(--gradient);}
+footer{padding:2rem 3.5rem;border-top:1px solid var(--ink-12);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;}
+.footer-copy{font-size:.72rem;color:var(--ink-30);letter-spacing:.06em;}
+.footer-links{display:flex;gap:1.5rem;}
+.footer-link{font-size:.72rem;color:var(--ink-30);text-decoration:none;letter-spacing:.06em;transition:color .2s;}
+.footer-link:hover{color:var(--blue);}
+
+/* PROCESS TIMELINE */
+.process-timeline{display:flex;flex-direction:column;border:1px solid var(--ink-12);}
+.process-item{display:grid;grid-template-columns:80px 1fr;border-bottom:1px solid var(--ink-12);}
+.process-item:last-child{border-bottom:none;}
+.process-num-col{padding:2.5rem 1.5rem;border-right:1px solid var(--ink-12);display:flex;align-items:flex-start;justify-content:center;}
+.process-num{font-family:var(--ff-display);font-size:2.2rem;font-weight:700;line-height:1;background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.process-content{padding:2.5rem;}
+.process-step-title{font-size:.88rem;font-weight:600;color:var(--ink);margin-bottom:.4rem;}
+.process-step-text{font-size:.85rem;font-weight:300;color:var(--ink-60);line-height:1.75;}
+
+/* EMBEDDED MOCKUP IFRAME */
+.iframe-phone-wrap{display:flex;flex-direction:column;align-items:center;gap:.6rem;}
+.iframe-label{font-size:.55rem;color:var(--ink-30);letter-spacing:.1em;font-style:italic;text-align:center;}
+iframe{border:none;display:block;}
+
+@media(max-width:768px){
+  nav{padding:1.1rem 1.5rem;}
+  .case-hero{grid-template-columns:1fr;min-height:auto;}
+  .case-hero-left{padding:2.5rem 1.5rem 2rem;}
+  .case-hero-right{height:400px;}
+  .content-block{padding:3rem 1.5rem;}
+  .two-col,.ab-grid,.mockup-showcase,.copy-grid,.decision-cards{grid-template-columns:1fr;}
+  .three-col{grid-template-columns:1fr;}
+  .case-meta-grid{grid-template-columns:1fr;}
+  .meta-cell{border-right:none;border-bottom:1px solid var(--ink-12);}
+  .impact-stats{grid-template-columns:1fr 1fr;}
+  .flow-row{flex-direction:column;}
+  .flow-arrow{width:100%;height:30px;transform:rotate(90deg);}
+  .case-footer-cta{flex-direction:column;align-items:flex-start;}
+  footer{padding:1.5rem;flex-direction:column;align-items:flex-start;}
+}
+</style>
+</head>
+<body>
+
+<div class="cursor-dot" id="cursorDot"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="index.html">Evellyn <span>Batista</span></a>
+  <a class="nav-back" href="index.html#projetos">← Voltar para Projetos</a>
+  <span class="nav-case-label">001 — COB × Meta</span>
+</nav>
+
+<!-- ===== HERO ===== -->
+<section class="case-hero">
+  <div class="case-hero-left">
+    <div class="case-eyebrow">
+      <div class="case-eyebrow-line"></div>
+      Case 001 · COB × Meta · 2024
+    </div>
+    <h1 class="case-title">
+      Chatbot<br>Time <em>Brasil.</em>
+    </h1>
+    <p class="case-subtitle">Jogos Olímpicos Paris 2024 · WhatsApp</p>
+    <p class="case-desc">
+      Experiência conversacional criada para aproximar torcedores do Time Brasil durante os Jogos Olímpicos Paris 2024, transformando informações, conteúdo e engajamento em uma jornada fluida dentro do WhatsApp.
+    </p>
+    <div class="case-meta-pills">
+      <span class="meta-pill blue">UX Writing</span>
+      <span class="meta-pill blue">Conversational Design</span>
+      <span class="meta-pill">WhatsApp Business API</span>
+      <span class="meta-pill purple">COB + Meta</span>
+      <span class="meta-pill">2024</span>
+    </div>
+  </div>
+  <div class="case-hero-right">
+    <div class="hero-bg-gradient"></div>
+    <div class="hero-bg-grid"></div>
+    <div class="hero-mockup-wrap">
+      <!-- Tela 3 telas embedded -->
+      <div class="iframe-phone-wrap">
+        <iframe src="timebrasil_3telas.html" width="300" height="560" scrolling="no" style="border-radius:12px;overflow:hidden;"></iframe>
+        <div class="iframe-label">Fluxo ao vivo — boas-vindas do Ginga</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- META TABLE -->
+<div class="case-meta-grid reveal">
+  <div class="meta-cell"><div class="meta-key">Cliente</div><div class="meta-val">COB + Meta</div></div>
+  <div class="meta-cell"><div class="meta-key">Plataforma</div><div class="meta-val">WhatsApp Business API</div></div>
+  <div class="meta-cell"><div class="meta-key">Papel</div><div class="meta-val">UX Writer + Conversational Designer</div></div>
+  <div class="meta-cell"><div class="meta-key">Escopo</div><div class="meta-val">Fluxos conversacionais, arquitetura da informação, tom de voz, testes e otimização</div></div>
+  <div class="meta-cell"><div class="meta-key">Impacto</div><div class="meta-val">Cobertura em 5 veículos nacionais · Jogos Olímpicos Paris 2024</div></div>
+  <div class="meta-cell"><div class="meta-key">Ano</div><div class="meta-val">2024</div></div>
+</div>
+
+<!-- ===== DESAFIO ===== -->
+<section class="content-block reveal">
+  <div class="two-col">
+    <div>
+      <div class="section-label"><span class="section-label-num">01 /</span> O Desafio</div>
+      <h2 class="block-title">Olimpíadas em<br>tempo <em>real.</em></h2>
+    </div>
+    <div>
+      <p class="block-text">Os Jogos Olímpicos geram um volume enorme de informações em tempo real. Resultados, agenda de competições, medalhas, conteúdos exclusivos e interações acontecem simultaneamente, enquanto os usuários acompanham as disputas em <strong>diferentes contextos e dispositivos</strong>.</p>
+      <p class="block-text">O desafio era criar uma experiência conversacional capaz de conectar torcedores ao Time Brasil de forma <strong>rápida, intuitiva e envolvente</strong>, respeitando o contexto de atenção fragmentada típico de grandes eventos esportivos.</p>
+      <div class="decision-box">
+        <div class="decision-label">Pergunta central do projeto</div>
+        <div class="decision-text">Como entregar informação olímpica em tempo real dentro do WhatsApp, de forma que qualquer torcedor — independente de familiaridade com tecnologia — consiga navegar com fluidez durante a emoção do evento?</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== MINHA ATUAÇÃO ===== -->
+<section class="content-block alt reveal">
+  <div class="section-label"><span class="section-label-num">02 /</span> Minha Atuação</div>
+  <div class="three-col">
+    <div style="padding:2rem;border-right:1px solid var(--ink-12);">
+      <div style="font-size:.6rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--blue);margin-bottom:.8rem;">UX Writing</div>
+      <p class="block-text" style="margin:0;">Criação de toda a comunicação textual do chatbot — mensagens, menus, confirmações, erros e fluxos de engajamento. Tom de voz, microcopy e diretrizes de linguagem alinhados à identidade do Time Brasil.</p>
+    </div>
+    <div style="padding:2rem;border-right:1px solid var(--ink-12);">
+      <div style="font-size:.6rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--purple);margin-bottom:.8rem;">Design Conversacional</div>
+      <p class="block-text" style="margin:0;">Mapeamento de intenções, estruturação de fluxos conversacionais, arquitetura da informação e hierarquia de conteúdo. Definição de caminhos felizes, tratamento de exceções e pontos de abandono.</p>
+    </div>
+    <div style="padding:2rem;">
+      <div style="font-size:.6rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--ink-60);margin-bottom:.8rem;">Testes & Otimização</div>
+      <p class="block-text" style="margin:0;">Três rodadas de testes com torcedores reais, A/B testing de fluxos críticos, monitoramento contínuo durante os Jogos e refinamento em tempo real com base em comportamento dos usuários.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== A EXPERIÊNCIA / FLUXO ===== -->
+<section class="content-block reveal">
+  <div class="section-label"><span class="section-label-num">03 /</span> A Experiência</div>
+  <h2 class="block-title" style="margin-bottom:2.5rem;">Como a jornada foi<br><em>estruturada.</em></h2>
+  
+  <div class="flow-wrap">
+    <div class="flow-row">
+      <div class="flow-node">
+        <div class="flow-node-num">ENTRADA</div>
+        <div class="flow-node-title">Via WhatsApp</div>
+        <div class="flow-node-desc">Usuário acessa o número oficial do Time Brasil no WhatsApp e inicia a conversa.</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node">
+        <div class="flow-node-num">BOAS-VINDAS</div>
+        <div class="flow-node-title">Apresentação do Ginga</div>
+        <div class="flow-node-desc">Onboarding da experiência, apresentação da persona e coleta de preferências esportivas.</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node">
+        <div class="flow-node-num">CADASTRO</div>
+        <div class="flow-node-title">Dados + Aceites</div>
+        <div class="flow-node-desc">Coleta de nome, telefone, CPF e aceite dos termos. Testado em dois formatos (A/B).</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node">
+        <div class="flow-node-num">MENU</div>
+        <div class="flow-node-title">Hub Central</div>
+        <div class="flow-node-desc">Menu principal com acesso rápido a todas as experiências olímpicas disponíveis.</div>
+      </div>
+    </div>
+    <div class="flow-row">
+      <div class="flow-node" style="border-bottom:none;">
+        <div class="flow-node-num">AGENDA</div>
+        <div class="flow-node-title">Competições ao vivo</div>
+        <div class="flow-node-desc">Horários, resultados em tempo real e destaques do dia.</div>
+      </div>
+      <div class="flow-arrow" style="border-bottom:none;">+</div>
+      <div class="flow-node" style="border-bottom:none;">
+        <div class="flow-node-num">QUIZ + CARTEIRINHA</div>
+        <div class="flow-node-title">Engajamento</div>
+        <div class="flow-node-desc">Gamificação e personalização para criar vínculo com o torcedor.</div>
+      </div>
+      <div class="flow-arrow" style="border-bottom:none;">+</div>
+      <div class="flow-node" style="border-bottom:none;">
+        <div class="flow-node-num">MOMENTUM + TORCIDA</div>
+        <div class="flow-node-title">Conteúdo & Comunidade</div>
+        <div class="flow-node-desc">Histórias dos atletas e espaço para envio de mensagens de torcida.</div>
+      </div>
+      <div class="flow-arrow" style="border-bottom:none;"></div>
+      <div class="flow-node" style="border-bottom:none;">
+        <div class="flow-node-num">CONTEÚDO RICH</div>
+        <div class="flow-node-title">Áudios dos atletas</div>
+        <div class="flow-node-desc">Integração de mensagens de voz e multimídia para aproximar torcedores dos atletas.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="decision-box" style="margin-top:2rem;">
+    <div class="decision-label">Critério de design</div>
+    <div class="decision-text">Objetivo: permitir que o usuário chegasse rapidamente às informações mais relevantes sem precisar navegar por menus extensos ou fluxos complexos. Máximo de <strong>3 a 5 mensagens por intenção</strong>.</div>
+  </div>
+</section>
+
+<!-- ===== GINGA – TOM DE VOZ ===== -->
+<section class="content-block alt reveal">
+  <div class="two-col wide">
+    <div>
+      <div class="section-label"><span class="section-label-num">04 /</span> Tom de Voz</div>
+      <h2 class="block-title">Conheça o<br><em>Ginga.</em></h2>
+      <p class="block-text">Um dos desafios do projeto era criar uma comunicação próxima e acolhedora sem perder a credibilidade institucional do Time Brasil.</p>
+      <p class="block-text">Para isso, desenvolvemos o <strong>Ginga</strong>, persona oficial do chatbot. O objetivo era transformá-lo em um anfitrião da experiência — não apenas um canal de informação.</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-top:1.5rem;">
+        <div style="padding:.8rem 1rem;border:1px solid rgba(43,74,232,.2);background:var(--blue-light);border-radius:2px;font-size:.75rem;font-weight:500;color:var(--blue);">💬 Próxima</div>
+        <div style="padding:.8rem 1rem;border:1px solid rgba(43,74,232,.2);background:var(--blue-light);border-radius:2px;font-size:.75rem;font-weight:500;color:var(--blue);">⚡ Energética</div>
+        <div style="padding:.8rem 1rem;border:1px solid rgba(107,63,160,.2);background:var(--purple-light);border-radius:2px;font-size:.75rem;font-weight:500;color:var(--purple);">🇧🇷 Brasileira</div>
+        <div style="padding:.8rem 1rem;border:1px solid rgba(107,63,160,.2);background:var(--purple-light);border-radius:2px;font-size:.75rem;font-weight:500;color:var(--purple);">🏆 Otimista</div>
+        <div style="padding:.8rem 1rem;border:1px solid var(--ink-12);background:var(--white);border-radius:2px;font-size:.75rem;font-weight:500;color:var(--ink-60);" style="grid-column:span 2">🗣️ Conversacional</div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:1.2rem;">
+      <!-- Tela 1 do 3telas (boas-vindas) via iframe da jornada conversacional -->
+      <div class="iframe-phone-wrap">
+        <iframe src="jornada_conversacional_corrigida.html" width="310" height="500" scrolling="no" style="border-radius:12px;background:#1a1a2e;"></iframe>
+        <div class="iframe-label">Jornada conversacional interativa — clique e explore</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== MOCKUPS DAS EXPERIÊNCIAS ===== -->
+<section class="content-block reveal">
+  <div class="section-label"><span class="section-label-num">05 /</span> Principais Experiências</div>
+  <h2 class="block-title" style="margin-bottom:2.5rem;">Cada tela,<br>uma <em>intenção.</em></h2>
+
+  <div class="mockup-showcase">
+    <div class="mockup-cell">
+      <div class="mockup-label">Menu · Quiz / Carteirinha / Momentum</div>
+      <div class="mockup-embed">
+        <iframe src="timebrasil_quiz_screen.html" width="100%" height="560" scrolling="no"></iframe>
+      </div>
+    </div>
+    <div class="mockup-cell">
+      <div class="mockup-label">Flow · Preferências da Carteirinha</div>
+      <div class="mockup-embed">
+        <iframe src="flow_preferencias_carteirinha.html" width="100%" height="560" scrolling="no"></iframe>
+      </div>
+    </div>
+    <div class="mockup-cell">
+      <div class="mockup-label">Flow · Cadastro — tela única</div>
+      <div class="mockup-embed">
+        <iframe src="flow_cadastro_1tela.html" width="100%" height="560" scrolling="no"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full-width 3 telas -->
+  <div style="border:1px solid var(--ink-12);border-top:none;padding:3rem;background:var(--off-white);display:flex;flex-direction:column;align-items:center;gap:1rem;">
+    <div style="font-size:.62rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-60);">Telas do chatbot — boas-vindas, recado da Tamires e ginástica artística</div>
+    <iframe src="timebrasil_3telas.html" width="100%" height="680" scrolling="no" style="border-radius:8px;"></iframe>
+  </div>
+</section>
+
+<!-- ===== UX WRITING NA PRÁTICA ===== -->
+<section class="content-block alt reveal">
+  <div class="section-label"><span class="section-label-num">06 /</span> UX Writing na Prática</div>
+  <h2 class="block-title" style="margin-bottom:2.5rem;">Construindo clareza<br>e <em>engajamento.</em></h2>
+  <div class="copy-grid">
+    <div class="copy-card">
+      <div class="copy-objective">Objetivo · Estimular exploração</div>
+      <p class="copy-text">"Qual lance deseja explorar agora?"</p>
+      <p class="copy-rationale">O termo "lance" evoca o universo esportivo sem ser técnico. A pergunta aberta deixa o usuário no controle, reduzindo a sensação de obrigação e aumentando a exploração voluntária.</p>
+    </div>
+    <div class="copy-card" style="border-left:1px solid var(--ink-12);border-right:1px solid var(--ink-12);">
+      <div class="copy-objective">Objetivo · Incentivar participação</div>
+      <p class="copy-text">"Envie sua torcida com uma imagem, um texto ou um vídeo."</p>
+      <p class="copy-rationale">A estrutura tripla de opções reduz a fricção de decidir como participar. Cada formato tem seu apelo para diferentes perfis de usuários — visuais, textuais e multimídia.</p>
+    </div>
+    <div class="copy-card">
+      <div class="copy-objective">Objetivo · Criar conexão emocional</div>
+      <p class="copy-text">"Vamos torcer juntos por todas as conquistas do Time Brasil!"</p>
+      <p class="copy-rationale">O pronome "vamos" cria senso de comunidade entre o usuário e o chatbot. A palavra "conquistas" amplia o escopo além de medalhas, incluindo cada performance como uma vitória.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== TESTE A/B ===== -->
+<section class="content-block reveal">
+  <div class="section-label"><span class="section-label-num">07 /</span> Teste A/B</div>
+  <h2 class="block-title" style="margin-bottom:.5rem;">Cadastro Conversacional<br>vs. <em>WhatsApp Flows.</em></h2>
+  <p class="block-text" style="max-width:600px;margin-bottom:2.5rem;">Uma das principais otimizações do projeto aconteceu durante o processo de cadastro. A hipótese era que uma experiência estruturada com componentes nativos reduziria atrito e aumentaria a conclusão.</p>
+
+  <div class="ab-grid">
+    <div class="ab-col a">
+      <div class="ab-label a-color">Versão A · Cadastro Conversacional</div>
+      <div class="ab-rate a-rate">77,5%</div>
+      <div class="ab-rate-label">taxa de conclusão</div>
+      <div class="ab-flow-steps">
+        <div class="ab-step"><div class="ab-step-dot"></div>Nome → Sobrenome → Telefone → CPF</div>
+        <div class="ab-step"><div class="ab-step-dot"></div>Termos e condições</div>
+        <div class="ab-step"><div class="ab-step-dot"></div>Opt-in WhatsApp</div>
+        <div class="ab-step"><div class="ab-step-dot"></div>6+ interações sequenciais</div>
+      </div>
+      <div class="iframe-phone-wrap" style="margin-top:1.5rem;">
+        <iframe src="jornada_conversacional_corrigida.html" width="290" height="460" scrolling="no" style="border-radius:12px;background:#1a1a2e;"></iframe>
+        <div class="iframe-label">Fluxo interativo — clique e experimente</div>
+      </div>
+    </div>
+    <div class="ab-divider"><div class="ab-vs">vs</div></div>
+    <div class="ab-col b">
+      <div class="ab-label b-color">Versão B · WhatsApp Flows</div>
+      <div class="ab-rate" style="color:var(--blue);font-family:var(--ff-display);font-size:3rem;font-weight:700;line-height:1;background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">94%</div>
+      <div class="ab-rate-label">taxa de conclusão</div>
+      <div class="ab-flow-steps">
+        <div class="ab-step"><div class="ab-step-dot"></div>Formulário estruturado em tela única</div>
+        <div class="ab-step"><div class="ab-step-dot"></div>Campos nativos do WhatsApp</div>
+        <div class="ab-step"><div class="ab-step-dot"></div>Checkboxes para termos e opt-in</div>
+        <div class="ab-step"><div class="ab-step-dot"></div>1 interação → concluído</div>
+      </div>
+      <div class="iframe-phone-wrap" style="margin-top:1.5rem;">
+        <iframe src="flow_cadastro_1tela.html" width="290" height="460" scrolling="no" style="border-radius:12px;"></iframe>
+        <div class="iframe-label">Mockup do WhatsApp Flow — interativo</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="background:var(--gradient-soft);border:1px solid rgba(43,74,232,.15);padding:2rem 2.5rem;margin-top:0;border-top:none;">
+    <div style="font-size:.6rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--blue);margin-bottom:.6rem;">Impacto do experimento</div>
+    <p style="font-size:.9rem;font-weight:300;color:var(--ink);line-height:1.8;">O WhatsApp Flows aumentou a taxa de conclusão do cadastro em <strong style="color:var(--blue);font-weight:600;">+16,5 pontos percentuais</strong>. O experimento demonstrou que reduzir a quantidade de interações necessárias e aproveitar padrões nativos da plataforma pode gerar ganhos significativos de conversão e experiência.</p>
+  </div>
+</section>
+
+<!-- ===== DECISÕES DE DESIGN ===== -->
+<section class="content-block alt reveal">
+  <div class="section-label"><span class="section-label-num">08 /</span> Decisões de Design</div>
+  <h2 class="block-title" style="margin-bottom:2rem;">Princípios que<br><em>guiaram.</em></h2>
+  <div class="decision-cards">
+    <div class="dec-card">
+      <span class="dec-icon">✂️</span>
+      <div class="dec-title">Fluxos Curtos</div>
+      <p class="dec-text">Limitamos cada intenção a 3–5 mensagens. Torcedores durante eventos ao vivo têm atenção fragmentada e baixa tolerância a interações longas.</p>
+    </div>
+    <div class="dec-card" style="border-left:1px solid var(--ink-12);border-right:1px solid var(--ink-12);">
+      <span class="dec-icon">🎯</span>
+      <div class="dec-title">Linguagem Direta</div>
+      <p class="dec-text">Substituímos verbos como "consultar" e "verificar" por "ver", "acompanhar" e "descobrir". Palavras de ação reduzem esforço cognitivo e aumentam a velocidade de compreensão.</p>
+    </div>
+    <div class="dec-card">
+      <span class="dec-icon">🧠</span>
+      <div class="dec-title">Menos Esforço Cognitivo</div>
+      <p class="dec-text">Menus extensos e múltiplas opções simultâneas foram descartados após os primeiros testes. A hierarquia de conteúdo foi desenhada para guiar, não sobrecarregar.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== PROCESSO ===== -->
+<section class="content-block reveal">
+  <div class="section-label"><span class="section-label-num">09 /</span> Processo</div>
+  <h2 class="block-title" style="margin-bottom:2.5rem;">Do discovery à<br><em>operação.</em></h2>
+  <div class="process-timeline">
+    <div class="process-item">
+      <div class="process-num-col"><div class="process-num">01</div></div>
+      <div class="process-content">
+        <div class="process-step-title">Discovery & Jornadas</div>
+        <p class="process-step-text">Mapeamos diferentes jornadas de torcedores — desde usuários acompanhando as competições de casa até brasileiros presentes em Paris. A pesquisa revelou momentos de maior ansiedade relacionados a resultados em tempo real, agenda de competições e acesso rápido às informações do evento.</p>
+      </div>
+    </div>
+    <div class="process-item">
+      <div class="process-num-col"><div class="process-num">02</div></div>
+      <div class="process-content">
+        <div class="process-step-title">Arquitetura Conversacional</div>
+        <p class="process-step-text">Estruturação dos fluxos, mapeamento de intenções, entidades, caminhos felizes e exceções. A priorização das opções do menu foi baseada nas necessidades mais recorrentes dos torcedores durante os Jogos.</p>
+        <div class="decision-box">
+          <div class="decision-label">Decisão de design</div>
+          <div class="decision-text">Fluxo ruim não se corrige com copy boa. A estrutura foi desenhada antes de qualquer linha de texto.</div>
+        </div>
+      </div>
+    </div>
+    <div class="process-item">
+      <div class="process-num-col"><div class="process-num">03</div></div>
+      <div class="process-content">
+        <div class="process-step-title">Tom de Voz & UX Writing</div>
+        <p class="process-step-text">Desenvolvimento do guia de voz do Ginga com foco em comunicação energética, brasileira e acessível, alinhada ao posicionamento do Time Brasil. O desafio: equilibrar proximidade e linguagem oficial sem tornar a experiência burocrática.</p>
+      </div>
+    </div>
+    <div class="process-item">
+      <div class="process-num-col"><div class="process-num">04</div></div>
+      <div class="process-content">
+        <div class="process-step-title">Testes & Iteração</div>
+        <p class="process-step-text">3 rodadas de testes com torcedores reais durante o período olímpico para validar clareza textual, velocidade de compreensão e fluidez da navegação. Principal aprendizado: a escolha de verbos impacta diretamente a taxa de abandono de fluxo.</p>
+      </div>
+    </div>
+    <div class="process-item">
+      <div class="process-num-col"><div class="process-num">05</div></div>
+      <div class="process-content">
+        <div class="process-step-title">Operação & Monitoramento</div>
+        <p class="process-step-text">O chatbot permaneceu ativo durante todo o período olímpico com acompanhamento diário de logs e comportamento dos usuários. Refinamentos foram feitos em tempo real durante picos de acesso.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- IMPACT STATS -->
+<div class="impact-stats reveal">
+  <div class="impact-stat"><div class="impact-num">3×</div><div class="impact-label">Rodadas de testes com torcedores reais</div></div>
+  <div class="impact-stat"><div class="impact-num">+16,5pp</div><div class="impact-label">Aumento na conclusão do cadastro com Flows</div></div>
+  <div class="impact-stat"><div class="impact-num">5×</div><div class="impact-label">Veículos de cobertura espontânea</div></div>
+  <div class="impact-stat"><div class="impact-num">Paris 2024</div><div class="impact-label">Evento com audiência global de bilhões</div></div>
+</div>
+
+<!-- ===== APRENDIZADOS ===== -->
+<section class="content-block alt reveal">
+  <div class="section-label"><span class="section-label-num">10 /</span> Aprendizados</div>
+  <h2 class="block-title" style="margin-bottom:2rem;">O que esse projeto<br><em>ensinou.</em></h2>
+  <div class="learning-list">
+    <div class="learning-item">
+      <div class="learning-num">01</div>
+      <div>
+        <div class="learning-title">Atenção fragmentada exige simplicidade radical</div>
+        <p class="learning-text">Durante eventos ao vivo, usuários possuem baixa tolerância a interações longas. A simplificação de fluxos não é concessão — é estratégia de engajamento.</p>
+      </div>
+    </div>
+    <div class="learning-item">
+      <div class="learning-num">02</div>
+      <div>
+        <div class="learning-title">Linguagem influencia comportamento diretamente</div>
+        <p class="learning-text">Pequenas mudanças de copy — a troca de "consultar" por "ver" — impactaram a taxa de abandono. Cada palavra é uma micro-decisão de UX.</p>
+      </div>
+    </div>
+    <div class="learning-item">
+      <div class="learning-num">03</div>
+      <div>
+        <div class="learning-title">Componentes nativos reduzem atrito</div>
+        <p class="learning-text">O teste com WhatsApp Flows reforçou a importância de usar padrões já familiares. Não reinvente o que o usuário já sabe usar.</p>
+      </div>
+    </div>
+    <div class="learning-item">
+      <div class="learning-num">04</div>
+      <div>
+        <div class="learning-title">Experiências conversacionais são produtos</div>
+        <p class="learning-text">Mais do que escrever mensagens, o desafio foi estruturar uma experiência capaz de equilibrar negócio, tecnologia e necessidades reais dos usuários. UX Writing aqui é produto, não decoração.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MÍDIA -->
+<section class="content-block reveal">
+  <div class="section-label"><span class="section-label-num">11 /</span> Impacto</div>
+  <div class="two-col">
+    <div>
+      <h2 class="block-title">Coberto pela<br><em>mídia nacional.</em></h2>
+      <p class="block-text">O projeto recebeu cobertura espontânea em veículos de grande alcance, consolidando o uso de experiências conversacionais como canal de engajamento durante grandes eventos esportivos.</p>
+      <div class="media-logos">
+        <a class="media-logo-btn" href="https://epocanegocios.globo.com/tecnologia/noticia/2024/07/meta-e-cob-lancam-chatbot-no-whatsapp-para-torcedores-brasileiros-acompanharem-as-olimpiadas.ghtml" target="_blank" rel="noopener noreferrer">Época Negócios ↗</a>
+        <a class="media-logo-btn" href="https://www.tecmundo.com.br/software/287467-olimpiadas-2024-meta-cob-lancam-chatbot-informacoes-torcedores.htm" target="_blank" rel="noopener noreferrer">Tecmundo ↗</a>
+        <a class="media-logo-btn" href="https://www.terra.com.br/byte/jogos-olimpicos-cob-e-meta-lancam-chatbot-para-torcida-interagir-com-mascote-ginga,db02e49e8e7394162dff2150cc72b52b75lbacbo.html" target="_blank" rel="noopener noreferrer">Terra ↗</a>
+        <a class="media-logo-btn" href="https://esginside.com.br/2024/09/14/rock-in-rio-brasil-lanca-chatbot-exclusivo-para-publico-com-deficiencia/" target="_blank" rel="noopener noreferrer">ESG Inside ↗</a>
+      </div>
+    </div>
+    <div style="background:var(--gradient-soft);border:1px solid rgba(43,74,232,.15);padding:2.5rem;border-radius:2px;">
+      <div style="font-size:.62rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--blue);margin-bottom:1.2rem;">Contexto de escala</div>
+      <p style="font-family:var(--ff-display);font-size:1.3rem;font-style:italic;font-weight:400;color:var(--ink);line-height:1.6;">O chatbot esteve ativo durante as Olimpíadas Paris 2024, evento com audiência global de bilhões de pessoas e alto volume de interações em tempo real.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CTA FOOTER -->
+<div class="case-footer-cta reveal">
+  <div class="cta-text">
+    <h2>Ver mais<br><em>cases.</em></h2>
+    <p>Rock in Rio, Lacta × IA, Evycore e outros projetos.</p>
+  </div>
+  <div class="cta-actions">
+    <a class="btn-primary" href="index.html#projetos">← Todos os Cases</a>
+    <a class="btn-outline" href="index.html#contato">Falar Comigo</a>
+  </div>
+</div>
+
+<div class="footer-gradient-bar"></div>
+<footer>
+  <p class="footer-copy">© 2025 Evellyn Batista — UX Writer & Designer Conversacional · São Paulo, Brasil</p>
+  <div class="footer-links">
+    <a class="footer-link" href="mailto:batistaevcr@gmail.com">Email</a>
+    <a class="footer-link" href="https://www.linkedin.com/in/evellyn-batista/" target="_blank">LinkedIn</a>
+    <a class="footer-link" href="https://batistaevcr-design.github.io/evycore.exe/" target="_blank">Evycore</a>
+  </div>
+</footer>
+
+<script>
+// Cursor
+const dot=document.getElementById('cursorDot'),ring=document.getElementById('cursorRing');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;});
+(function loop(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;dot.style.left=mx+'px';dot.style.top=my+'px';ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(loop);})();
+document.querySelectorAll('a,button').forEach(el=>{
+  el.addEventListener('mouseenter',()=>ring.classList.add('hovered'));
+  el.addEventListener('mouseleave',()=>ring.classList.remove('hovered'));
+});
+
+// Scroll reveal
+function initReveal(){
+  document.querySelectorAll('.reveal').forEach(el=>{
+    const rect=el.getBoundingClientRect();
+    if(rect.top<window.innerHeight*.92)el.classList.add('visible');
+  });
+}
+window.addEventListener('scroll',initReveal);
+initReveal();
+</script>
+</body>
+</html>
